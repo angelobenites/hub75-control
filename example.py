@@ -1,24 +1,37 @@
 import time
 from gpiozero import OutputDevice
 
-# GPIO 17 corresponde al Pin 11
-gpio_pin = OutputDevice(17)
+# Lista de todos los pines GPIO asignados al HUB75
+# (GPIO 5, 13, 6, 12, 16, 23, 11, 21, 4, 22, 26, 27, 20, 24)
+HUB75_GPIOS = [5, 13, 6, 12, 16, 23, 11, 21, 4, 22, 26, 27, 20, 24]
 
-print("--- Iniciando prueba en GPIO 17 (Pin 11) ---")
-print("Presiona Ctrl + C para detener.\n")
+# Inicializar todos los pines como salidas
+gpios = [OutputDevice(pin) for pin in HUB75_GPIOS]
+
+print("--- PRUEBA GLOBAL DE PINES GPIO PARA HUB75 ---")
+print(f"Probando {len(HUB75_GPIOS)} pines GPIO al mismo tiempo.")
+print("Presiona Ctrl + C para detener la prueba.\n")
 
 try:
     while True:
-        print("Estado: ENCENDIDO (1 Lógico - 3.3V) por 5 segundos...")
-        gpio_pin.on()
+        # Encender todos los pines (1 Lógico / 3.3V -> 5V tras el 74HCT245)
+        print("Estado: TODOS ENCENDIDOS (3.3V Lógico) por 5 segundos...")
+        for gpio in gpios:
+            gpio.on()
         time.sleep(5)
         
-        print("Estado: APAGADO (0 Lógico - 0V) por 5 segundos...")
-        gpio_pin.off()
+        # Apagar todos los pines (0 Lógico / 0V)
+        print("Estado: TODOS APAGADOS (0V) por 5 segundos...")
+        for gpio in gpios:
+            gpio.off()
         time.sleep(5)
 
 except KeyboardInterrupt:
-    print("\nPrueba finalizada.")
+    print("\nPrueba finalizada por el usuario.")
+
 finally:
-    gpio_pin.off()
-    gpio_pin.close()
+    # Asegurar que todos los pines queden apagados y liberados
+    for gpio in gpios:
+        gpio.off()
+        gpio.close()
+    print("Pines GPIO liberados correctamente.")
